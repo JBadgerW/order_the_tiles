@@ -44,7 +44,11 @@
     "visible": true
   },
   {
+    "id": "us_map",
+    "visible": true
+  },
+  {
     "id": "trojan_war_battlefield",
-    "visible": false
+    "visible": true
   }
 ]
