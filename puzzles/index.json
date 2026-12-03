@@ -4,6 +4,14 @@
     "visible": true
   },
   {
+    "id": "us_map_simpler",
+    "visible": true
+  },
+  {
+    "id": "us-state-abbreviations",
+    "visible": true
+  },
+  {
     "id": "parthenon",
     "visible": true
   },

@@ -1,0 +1,12 @@
+{
+  "title": "US States (simpler)",
+  "type": "image",
+  "description": "Put all the US states back where they belong.",
+  "src": "images/us_map_with_state_names.png",
+  "rows": 4,
+  "cols": 6,
+  "credit": {
+    "text": "Wikipedia - A Map of the United States with state names.",
+    "url": "https://en.wikipedia.org/wiki/U.S._state#/media/File:Map_of_USA_with_state_names_2.svg"
+  }
+}

@@ -2,7 +2,7 @@
   "title": "US States",
   "type": "image",
   "description": "Put all the US states back where they belong.",
-  "src": "images/Map_of_USA_with_state_names_2.svg.webp",
+  "src": "images/us_map_with_state_names.png",
   "rows": 5,
   "cols": 8,
   "credit": {
