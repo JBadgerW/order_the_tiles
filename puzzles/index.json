@@ -1,5 +1,9 @@
 [
   {
+    "id": "us_map",
+    "visible": true
+  },
+  {
     "id": "parthenon",
     "visible": true
   },
@@ -41,10 +45,6 @@
   },
   {
     "id": "world-map_harder",
-    "visible": true
-  },
-  {
-    "id": "us_map",
     "visible": true
   },
   {
