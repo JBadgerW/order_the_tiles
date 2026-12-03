@@ -38,7 +38,8 @@ Dragging a tile onto another swaps the two; no other tiles move.
   settles and leaves the tray; a wrong one flies back. Every drop on the map is a try. On wide screens the
   tray sits beside the map; on narrow ones, underneath.
 - **Easy / Hard:** chosen on the menu (the browser remembers the choice). In Easy mode, tiles in the right
-  spot get a green edge, and map names snap into place from 1.5× farther away. Hard mode gives no hints.
+  spot get a green edge, and touching right-spot tiles join into one piece with one outline, as in Chunks
+  mode. Map names snap into place from 1.5× farther away. Hard mode gives no hints.
 - **Chunks:** a third choice on the menu, for text and image puzzles. It works like a jigsaw: tiles that
   sit next to each other in the right order stick together, and a group moves as one piece, so students
   build the answer in sections. A join is only ever correct, so a group never has to come apart. No two

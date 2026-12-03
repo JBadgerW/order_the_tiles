@@ -40,7 +40,7 @@ function menuEntry(id, puzzle) {
 }
 
 const MODES = {
-  easy: { label: 'Easy', hint: 'Tiles in the right spot get a green edge. Map names snap into place from farther away.' },
+  easy: { label: 'Easy', hint: 'Tiles in the right spot get a green edge; neighbours in the right spot join into one piece. Map names snap into place from farther away.' },
   hard: { label: 'Hard', hint: 'No hints: you won’t know a tile is right until the whole puzzle is. Map names must land closer.' },
   chunks: { label: 'Chunks', hint: 'Tiles that belong next to each other stick together, so you can move whole sections at once. Map puzzles play as Easy.' },
 };

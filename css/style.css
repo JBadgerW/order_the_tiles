@@ -261,6 +261,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 .chunk-board .tile.link-r, .chunk-board .tile.wrap-out { --wr: 0px; }
 .chunk-board .tile.link-u { --wt: 0px; }
 .chunk-board .tile.link-d { --wb: 0px; }
+/* Easy mode draws right-spot tiles the same way, all in green */
+.easy-board .tile.correct { --chunk: var(--correct); }
 
 /* Text: joined cards reach across the gap and touch. A chunk that wraps to
    the next row is left open at the break, with ↪ where it continues. */

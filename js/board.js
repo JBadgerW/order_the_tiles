@@ -7,10 +7,15 @@ import { el, shuffledOrder } from './util.js';
 
 const DRAG_THRESHOLD = 6;   // px of movement before a press becomes a drag
 const EDGE = 70;            // px from the window edge where auto-scroll starts
+const LINK_CLASSES = ['chunked', 'link-l', 'link-r', 'link-u', 'link-d', 'wrap-in', 'wrap-out',
+  'corner-tl', 'corner-tr', 'corner-bl', 'corner-br'];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function createBoard({ tiles, dragStyle, easy, configureBoard, footer, onChange, onSolved }) {
-  const board = el('div', { class: `board drag-${dragStyle}`, role: 'list' });
+// In Easy mode, tiles in the right spot are outlined in green, and right-spot
+// tiles that touch are drawn as one piece with one outline around the
+// outside, using the Chunks-mode drawing (the chunk-board classes).
+export function createBoard({ tiles, layout, dragStyle, easy, configureBoard, footer, onChange, onSolved }) {
+  const board = el('div', { class: `board drag-${dragStyle}${easy ? ' chunk-board easy-board' : ''}`, role: 'list' });
   const live = el('div', { class: 'sr-only', 'aria-live': 'polite' });
   const wrapper = el('div', { class: 'board-wrap' }, board, footer, live);
   configureBoard(board, wrapper);
@@ -29,6 +34,9 @@ export function createBoard({ tiles, dragStyle, easy, configureBoard, footer, on
   const current = () => [...board.children];
   const announce = msg => { live.textContent = msg; };
 
+  const grid = layout?.kind === 'grid';
+  const cols = grid ? layout.cols : 0;
+
   // Mark tiles in the right spot (shown only in Easy mode) and report whether solved.
   function refresh() {
     let solved = true;
@@ -37,11 +45,48 @@ export function createBoard({ tiles, dragStyle, easy, configureBoard, footer, on
       if (!ok) solved = false;
       tile.classList.toggle('correct', easy && ok);
     });
+    if (easy) link();
     return solved;
   }
 
+  // Easy mode: join right-spot tiles that sit next to each other. A text run
+  // that wraps onto the next row gets an edge marker instead of a bridge.
+  function link() {
+    const cells = current();
+    const ok = p => p >= 0 && p < cells.length && cells[p].classList.contains('correct');
+    unlink();
+    cells.forEach((e, p) => {
+      if (!ok(p)) return;
+      e.classList.add('chunked');
+      if (grid) {
+        const c = p % cols;
+        if (c + 1 < cols && ok(p + 1)) { e.classList.add('link-r'); cells[p + 1].classList.add('link-l'); }
+        if (ok(p + cols)) { e.classList.add('link-d'); cells[p + cols].classList.add('link-u'); }
+      } else if (ok(p + 1)) {
+        const next = cells[p + 1];
+        if (e.offsetTop === next.offsetTop) { e.classList.add('link-r'); next.classList.add('link-l'); }
+        else { e.classList.add('wrap-out'); next.classList.add('wrap-in'); }
+      }
+    });
+    // Inside corners of an L-shaped group: the tile in the bend draws the
+    // corner when its diagonal neighbour isn't part of the group.
+    if (grid) cells.forEach((e, p) => {
+      if (!ok(p)) return;
+      for (const [dr, dc, name] of [[-1, -1, 'tl'], [-1, 1, 'tr'], [1, -1, 'bl'], [1, 1, 'br']]) {
+        const joined = e.classList.contains(dc < 0 ? 'link-l' : 'link-r') && e.classList.contains(dr < 0 ? 'link-u' : 'link-d');
+        if (joined && !ok(p + dr * cols + dc)) e.classList.add(`corner-${name}`);
+      }
+    });
+  }
+
+  // While a tile is being moved the board is in flux, so the links come off
+  // and go back on when it's dropped.
+  function unlink() {
+    current().forEach(e => e.classList.remove(...LINK_CLASSES));
+  }
+
   function finishMove(before) {
-    if (!current().some((tile, i) => tile !== before[i])) return;
+    if (!current().some((tile, i) => tile !== before[i])) { refresh(); return; }
     onChange();
     if (refresh()) {
       locked = true;
@@ -119,6 +164,7 @@ export function createBoard({ tiles, dragStyle, easy, configureBoard, footer, on
     const r = tile.getBoundingClientRect();
     drag.offsetX = drag.startX - r.left;
     drag.offsetY = drag.startY - r.top;
+    unlink();
     const ghost = tile.cloneNode(true);
     ghost.classList.remove('correct');
     ghost.classList.add('ghost');
@@ -250,6 +296,7 @@ export function createBoard({ tiles, dragStyle, easy, configureBoard, footer, on
       e.preventDefault();
       if (held) { dropHeld(); return; }
       held = { tile, before: current(), target: null };
+      unlink();
       tile.classList.add('held');
       announce(dragStyle === 'swap'
         ? 'Picked up. Use arrow keys to choose a tile to swap with, then Space.'
@@ -287,5 +334,6 @@ export function createBoard({ tiles, dragStyle, easy, configureBoard, footer, on
   });
 
   refresh();
+  if (easy && !grid) new ResizeObserver(() => { if (!drag?.active && !held) link(); }).observe(board);
   return { element: wrapper };
 }
